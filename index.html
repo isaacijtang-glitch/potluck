@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Potluck · split the bill</title>
+<meta name="description" content="Snap a receipt, tap what's yours, settle up. Free, no sign-up.">
+<meta name="theme-color" content="#fbf4e6">
+<meta property="og:title" content="Potluck">
+<meta property="og:description" content="Tap what's yours on the receipt. Potluck does the math.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><g fill='none' stroke='%238a6a52' stroke-width='2.2' stroke-linecap='round' class='steam'><path d='M17 11c-2.5-2.5 2.5-4 0-7'/><path d='M24 10c-2.5-2.5 2.5-4 0-7'/><path d='M31 11c-2.5-2.5 2.5-4 0-7'/></g><circle cx='24' cy='15.5' r='2.6' fill='%232a1d14'/><path d='M8 28a16 12.5 0 0 1 32 0z' fill='%23e2492f'/><path d='M14 23.5a10 8 0 0 1 7-5' fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/><rect x='5.5' y='27.5' width='37' height='3.6' rx='1.8' fill='%232a1d14'/><path d='M9 31.5h30v4.5a6.5 6.5 0 0 1-6.5 6.5h-17A6.5 6.5 0 0 1 9 36z' fill='%23f2b134'/><rect x='2.5' y='32.5' width='8' height='3.4' rx='1.7' fill='%232a1d14'/><rect x='37.5' y='32.5' width='8' height='3.4' rx='1.7' fill='%232a1d14'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,100;1,9..144,400..800,100&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ HOME: make a bill ============ -->
+<div id="home" class="app">
+  <div class="gingham" aria-hidden="true"></div>
+  <header class="top">
+    <a class="brand" href="#"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" class="steam"><path d="M17 11c-2.5-2.5 2.5-4 0-7"/><path d="M24 10c-2.5-2.5 2.5-4 0-7"/><path d="M31 11c-2.5-2.5 2.5-4 0-7"/></g><circle cx="24" cy="15.5" r="2.6" fill="#2a1d14"/><path d="M8 28a16 12.5 0 0 1 32 0z" fill="#e2492f"/><path d="M14 23.5a10 8 0 0 1 7-5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/><rect x="5.5" y="27.5" width="37" height="3.6" rx="1.8" fill="#2a1d14"/><path d="M9 31.5h30v4.5a6.5 6.5 0 0 1-6.5 6.5h-17A6.5 6.5 0 0 1 9 36z" fill="#f2b134"/><rect x="2.5" y="32.5" width="8" height="3.4" rx="1.7" fill="#2a1d14"/><rect x="37.5" y="32.5" width="8" height="3.4" rx="1.7" fill="#2a1d14"/></svg>potluck</a>
+    <button class="ghost sm" type="button" id="reset">New bill</button>
+  </header>
+
+  <section class="hero">
+    <h1>Everyone brings a dish.<br><em>Nobody does the math.</em></h1>
+    <p class="lede">Groceries, takeout, dinner out. Snap the receipt, everyone taps what's theirs, and anything nobody claims gets shared.</p>
+  </section>
+
+  <section class="step" aria-labelledby="s1">
+    <h2 id="s1"><span class="n">1</span>Who's at the table?</h2>
+    <div class="people" id="people"></div>
+    <form class="add" id="addp">
+      <input id="pname" placeholder="Add a name" autocomplete="off" maxlength="24" aria-label="Name">
+      <button class="dark" type="submit">Add</button>
+    </form>
+    <div class="sugg" id="sugg"></div>
+  </section>
+
+  <section class="step" aria-labelledby="s2">
+    <h2 id="s2"><span class="n">2</span>The receipt</h2>
+    <div class="kind" role="radiogroup" aria-label="What kind of bill">
+      <button type="button" role="radio" data-kind="grocery">Groceries</button>
+      <button type="button" role="radio" data-kind="meal">Eating out</button>
+    </div>
+    <div class="drop" id="drop">
+      <label class="pick">
+        <input type="file" id="pick" accept="image/*">
+        <span class="cam" aria-hidden="true"></span>
+        <span><strong>Snap or upload a receipt</strong><small>Read right on your phone. Nothing is sent anywhere.</small></span>
+      </label>
+      <div class="reading" id="reading" hidden>
+        <div class="meter"><i id="meterBar"></i></div>
+        <p id="readMsg" role="status">Getting ready…</p>
+      </div>
+    </div>
+    <p class="hint" id="readNote" role="status"></p>
+    <div class="row-btns">
+      <button class="ghost sm" type="button" id="blank">Type it in instead</button>
+      <label class="rate">Tax rate <select id="rate"><option value="13">13% (ON HST)</option><option value="15">15% (Atlantic HST)</option><option value="5">5% (GST)</option><option value="12">12% (BC)</option><option value="14.975">14.975% (QC)</option><option value="0">None</option></select></label>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s3">
+    <h2 id="s3"><span class="n">3</span><span id="s3t">Who's it for?</span></h2>
+    <p class="hint" id="s3h"></p>
+    <div class="paper">
+      <input class="store" id="store" placeholder="Store or restaurant name" aria-label="Store">
+      <div id="items"></div>
+      <button class="ghost sm addline" type="button" id="addi">+ Add a line</button>
+      <dl class="sums">
+        <dt>Items</dt><dd id="sub">0.00</dd>
+        <dt><label for="tax">Tax</label> <button type="button" class="link" id="estTax">estimate</button></dt><dd><input id="tax" inputmode="decimal" placeholder="0.00"></dd>
+        <dt><label for="extra" id="extraL">Fees</label><span class="tips" id="tips"><button type="button" class="link" data-tip="15">15%</button><button type="button" class="link" data-tip="18">18%</button><button type="button" class="link" data-tip="20">20%</button></span></dt><dd><input id="extra" inputmode="decimal" placeholder="0.00"></dd>
+        <dt class="big"><label for="total">Receipt total</label></dt><dd class="big"><input id="total" inputmode="decimal" placeholder="0.00"></dd>
+      </dl>
+      <p class="check" id="check"></p>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="s4">
+    <h2 id="s4"><span class="n">4</span>Settle the tab</h2>
+    <label class="payer">Paid by <select id="payer"></select></label>
+    <div class="owes" id="owe"></div>
+    <details class="breakdown"><summary>See the breakdown</summary><table id="shares"></table></details>
+    <div class="row-btns">
+      <button class="dark" type="button" id="share">Send to the group to claim</button>
+      <button class="ghost" type="button" id="copy">Copy summary</button>
+    </div>
+    <p class="hint" id="cstat" role="status"></p>
+  </section>
+
+  <section class="step recent" id="recentBox" hidden>
+    <h2>Your recent bills</h2>
+    <div id="recent"></div>
+  </section>
+
+  <footer class="foot">Made for roommates and dinner crews. Tax is split only between people with taxed items. <a href="https://github.com/isaacijtang-glitch/potluck">Source</a></footer>
+</div>
+
+<!-- ============ SHARED BILL: claim items ============ -->
+<div id="billv" class="app" hidden>
+  <div class="gingham" aria-hidden="true"></div>
+  <header class="top">
+    <a class="brand" href="#"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" class="steam"><path d="M17 11c-2.5-2.5 2.5-4 0-7"/><path d="M24 10c-2.5-2.5 2.5-4 0-7"/><path d="M31 11c-2.5-2.5 2.5-4 0-7"/></g><circle cx="24" cy="15.5" r="2.6" fill="#2a1d14"/><path d="M8 28a16 12.5 0 0 1 32 0z" fill="#e2492f"/><path d="M14 23.5a10 8 0 0 1 7-5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/><rect x="5.5" y="27.5" width="37" height="3.6" rx="1.8" fill="#2a1d14"/><path d="M9 31.5h30v4.5a6.5 6.5 0 0 1-6.5 6.5h-17A6.5 6.5 0 0 1 9 36z" fill="#f2b134"/><rect x="2.5" y="32.5" width="8" height="3.4" rx="1.7" fill="#2a1d14"/><rect x="37.5" y="32.5" width="8" height="3.4" rx="1.7" fill="#2a1d14"/></svg>potluck</a>
+    <button class="ghost sm" type="button" id="bLink">Copy link</button>
+  </header>
+  <section class="hero small">
+    <p class="kicker" id="bSub"></p>
+    <h1 id="bTitle">Loading…</h1>
+    <div class="progress"><div class="meter"><i id="bBar"></i></div><span id="bProg"></span></div>
+  </section>
+
+  <section class="step">
+    <h2>Which one are you?</h2>
+    <div class="people pickme" id="bMe"></div>
+    <form class="add" id="bAddP"><input id="bPname" placeholder="Not listed? Add yourself" maxlength="24" aria-label="Add a person"><button class="ghost" type="submit">Add</button></form>
+  </section>
+
+  <section class="step">
+    <div class="tabs" role="group" aria-label="Show">
+      <button type="button" class="on" data-f="all">All</button><button type="button" data-f="open">Unclaimed</button><button type="button" data-f="mine">Mine</button>
+    </div>
+    <p class="hint" id="bHint">Tap your name on what's yours. You can tag someone else too.</p>
+    <div class="paper"><div id="bItems"></div></div>
+  </section>
+
+  <section class="step">
+    <h2 id="bDoneH">Settle up</h2>
+    <label class="payer">Paid by <select id="bPayer"></select></label>
+    <div class="owes" id="bOwe"></div>
+    <details class="breakdown"><summary>See the breakdown</summary><table id="bShares"></table></details>
+    <div class="row-btns"><button class="dark" type="button" id="bCopy">Copy summary</button></div>
+    <p class="hint" id="bStat" role="status"></p>
+  </section>
+  <footer class="foot"><a href="#">Make your own bill</a></footer>
+</div>
+
+<div class="sheet" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgH"><div class="sheet-card">
+  <h2 id="dlgH">Start a new bill?</h2><p class="hint">This clears the lines and totals. Names stay.</p>
+  <div class="row-btns"><button class="dark" id="dOk">Clear it</button><button class="ghost" id="dNo">Keep</button></div>
+</div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="reader.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
